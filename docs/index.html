@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Garis Umur</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f3d36">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--paper:#eff6f4;--grid:#c9ded8;--ink:#10302a;--mute:#47625c;--line:#cf1f38;--done:#13694a;--open:#984405;--early:#2150a3;--card:#fff;--deep:#0f3d36;--pad:16px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.42 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;min-height:44px;border:1.5px solid var(--deep);background:var(--card);border-radius:10px;padding:8px 14px;font-weight:600}
+button.main{background:var(--deep);color:#fff}
+button[aria-pressed=true]{background:var(--deep);color:#fff}
+:focus-visible{outline:3px solid var(--early);outline-offset:2px}
+[hidden]{display:none!important}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h2{font-size:21px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0}
+p{margin:0 0 10px}
+.small{font-size:14.5px;color:var(--mute)}
+header{background:var(--deep);color:#fff;padding:calc(8px + env(safe-area-inset-top)) var(--pad) 8px;display:flex;align-items:center;gap:8px}
+header h1{flex:1}
+header button{background:transparent;color:#fff;border-color:#ffffff80;padding:6px 12px}
+.wrap{max-width:720px;margin:0 auto}
+.box{background:var(--card);margin:14px var(--pad);padding:18px;border-radius:14px}
+label{display:block;font-weight:600;margin:0 0 14px}
+label input{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1.5px solid var(--mute);border-radius:10px;background:#fff;font-weight:400}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--grid);display:flex;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:9}
+nav button{flex:1;border-color:transparent}
+/* ruler: 12 months wide, the child is always in the middle */
+.ruler{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1.5px solid var(--deep);height:66px}
+.ruler .in{position:relative;height:100%;margin:0 var(--pad)}
+.ruler .tick{position:absolute;bottom:0;width:1px;height:7px;background:var(--mute)}
+.ruler .tick.big{height:12px}
+.ruler .tick b{font-style:normal;position:absolute;bottom:12px;left:0;transform:translateX(-50%);font-size:13.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tag{background:var(--line);color:#fff;font-weight:700;font-size:15.5px;border-radius:8px;padding:3px 10px;white-space:nowrap}
+.ruler .tag{position:absolute;top:5px;left:50%;transform:translateX(-50%)}
+.ruler .pin{position:absolute;left:50%;top:30px;bottom:0;width:3px;margin-left:-1.5px;background:var(--line)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px var(--pad) 4px;scrollbar-width:none}
+.chips button{white-space:nowrap;border-radius:99px;font-size:15.5px}
+.grp{padding:16px 0 4px}
+.grp>h2,.grp>p{padding:0 var(--pad)}
+.grp h2 b{display:inline-block;min-width:30px;text-align:center;border-radius:99px;color:#fff;font-size:16px;padding:2px 9px;margin-left:4px;vertical-align:2px;background:var(--mute)}
+.open h2 b{background:var(--open)}.now h2 b{background:var(--deep)}.early h2 b{background:var(--early)}.done h2 b{background:var(--done)}
+.cp{display:flex;align-items:center;gap:10px;padding:8px var(--pad)}
+.cp h3{flex:1}
+.cp button{min-height:40px;padding:5px 12px;font-size:15px}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details>summary h3::before{content:"+ "}details[open]>summary h3::before{content:"\2212  "}
+.row{background:var(--card);margin:0 0 2px;padding:12px var(--pad) 0}
+.row .txt{font-size:18px;font-weight:600;line-height:1.3;margin:0 0 9px}
+.yn{display:flex;gap:8px;align-items:center}
+.yn button{min-height:42px;padding:5px 16px}
+.yn button[data-y][aria-pressed=true]{background:var(--done);border-color:var(--done)}
+.yn button[data-n][aria-pressed=true]{background:var(--open);border-color:var(--open)}
+.yn span{font-size:14.5px;color:var(--mute);margin-left:auto;text-align:right}
+.track{position:relative;height:30px;margin-top:9px;background:linear-gradient(to right,var(--grid) 1.5px,transparent 1.5px) var(--off,0) 0/calc(100%/12) 100% repeat-x}
+.track i{position:absolute;display:block}
+.track .pin{left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--line)}
+.track .win{top:9px;height:12px;background:#9cc7bb;border-radius:3px}
+.track .core{top:9px;height:12px;background:#2f8a72}
+.track .dot{top:8px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--deep);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--deep)}
+.track em{position:absolute;top:4px;font-style:normal;font-size:14.5px;font-weight:600;background:var(--card);padding:0 4px;white-space:nowrap}
+footer{padding:20px var(--pad);font-size:14.5px;color:var(--mute)}
+footer a{color:inherit}
+.acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--pad)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+/* own chart */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px var(--pad)}
+.bar input{min-height:44px;border:1.5px solid var(--mute);border-radius:10px;padding:4px 8px;background:#fff}
+.bar button{padding:6px 14px}
+.ask{background:#fff;border-left:0;padding:12px var(--pad);border-bottom:1.5px solid var(--deep)}
+.ask strong{font-size:18px}
+.hint{margin:12px 16px 0;padding:10px 12px;border:1.5px solid currentColor;border-radius:10px;font-size:15px}
+.tools{flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:8px var(--pad)}
+.tools button{flex:1 0 auto;padding:6px 9px;font-size:15.5px}
+@media(max-width:380px){.tools{gap:4px;padding:8px 10px}.tools button{padding:6px 5px;font-size:14.5px}}
+.stage{overflow:auto;height:calc(100dvh - 336px);min-height:300px;background:#dfeae7;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.sheet{position:relative}
+.sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.al{position:absolute;top:0;height:100%;width:0;border-left:3px solid var(--line);margin-left:-1.5px;pointer-events:none}
+.al.soft{border-left:2px dashed var(--early)}
+.al span{position:sticky;top:6px;display:inline-block;margin-left:4px}
+.mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px;padding:0;min-height:0;box-shadow:0 1px 3px #0006}
+.mk.y{background:var(--done)}.mk.n{background:var(--open)}.mk.q{background:var(--early)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:88vw;font-size:15.5px}
+@media (min-width:760px){.row,.ruler{border-radius:0}}
+</style>
+</head>
+<body>
+<header><h1>Garis Umur</h1><button id="lang" type="button">English</button><button id="edit" type="button"></button></header>
+<div class="wrap">
+<section id="setup" hidden></section>
+<main id="today" hidden></main>
+<main id="chart" hidden></main>
+</div>
+<nav id="nav" hidden><button type="button" data-tab="today"></button><button type="button" data-tab="chart"></button></nav>
+<input id="file" type="file" accept="image/*,application/pdf" hidden>
+<input id="bfile" type="file" accept="application/json,.json" hidden>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module">
+import {CDC,WHO} from './data.js?v=9d34a9ed';
+const $=s=>document.querySelector(s), KEY='garisumur.v1', DAY=30.4375;
+const CP=[2,4,6,9,12,15,18,24,30,36,48,60], DEN=[2,4,6,9,12,15,18,24,36,48,60,72];
+let S=null; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({lang:'id',child:null,st:{},cal:{},marks:[],area:'',tab:'today'},S||{});
+const IOS=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone;
+const iosHint=()=>IOS?`<p class="hint">${t('ios')}</p>`:'';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(t('nosave'))}};
+const T={
+id:{other:'English',edit:'Data anak',today:'Hari ini',chart:'Denver saya',
+ hi:'Garis umur, tanpa penggaris',hip:'Isi tanggal lahir sekali. Aplikasi menghitung umur dan menggambar garisnya untukmu.',
+ name:'Nama panggilan (boleh kosong)',born:'Tanggal lahir',early:'Lahir lebih awal berapa minggu? (0 kalau cukup bulan)',start:'Simpan',demo:'Coba dengan contoh anak',
+ priv:'Tidak ada akun dan tidak ada server. Semua catatan hanya ada di HP ini.',
+ mo:'bln',dy:'hr',cor:'umur koreksi',all:'Semua',S:'Sosial',L:'Bahasa',C:'Berpikir',M:'Gerak',
+ who:'Gerakan besar (rentang WHO)',open:'Belum dicentang',openp:'Kebanyakan anak (75% atau lebih) sudah bisa di umur yang tertulis. Centang yang sudah bisa. Kalau ada yang belum, coba lagi beberapa hari ini dan ceritakan ke dokter.',
+ now:'Sekarang',nowp:'Ini yang sedang dipelajari. Target berikutnya: {0}.',early_:'Lebih cepat',earlyp:'Sudah bisa sebelum umur yang tertulis.',done:'Sudah bisa',
+ upto:'Sampai {0}',ally:'Semua bisa',yes:'Bisa',no:'Belum',by:'{0}',half:'separuh anak {0}, 9 dari 10 anak {1}',none:'Kosong. Tidak ada yang tertinggal di sini.',later:'{0} hal lagi untuk umur berikutnya.',
+ doc:'Ringkasan untuk dokter',bak:'Simpan / kirim ke HP lain',res:'Buka cadangan',copied:'Ringkasan disalin.',saved:'File cadangan dibuat.',restored:'Cadangan dibuka.',bad:'File ini tidak bisa dibuka.',nosave:'HP ini tidak mengizinkan penyimpanan.',
+ foot:'Ini buku catatan, bukan tes dan bukan diagnosis. Kalau khawatir, bicara dengan dokter anak. Titik: daftar milestone CDC (gratis di <a href="https://www.cdc.gov/act-early/milestones/" target="_blank" rel="noopener">cdc.gov</a>; CDC tidak mendukung aplikasi ini). Batang hijau: rentang WHO untuk 6 gerakan besar, 2006. Terjemahan Indonesia belum dicek tenaga kesehatan.',
+ ct:'Pakai lembar Denver milikmu',cp:'Pilih file Denver-mu (PDF, screenshot, atau foto yang lurus). Aplikasi menggambar garis umur dan memperbesar bagian yang penting. File tidak dikirim ke mana pun.',pick:'Pilih file',ex:'Coba dengan bagan contoh',
+ tap:'Ketuk angka {0} pada skala umur di bagan.',tap2:'Garis biru sudah tepat di angka {0}?',ok:'Ya, tepat',again:'Ulang',rot:'Putar',tapwhy:'Cukup sekali untuk tiap angka. Perbesar dulu kalau tulisannya kecil.',
+ go:'Ke garis',chg:'Ganti file',date:'Garis untuk tanggal',move:'Geser',q:'Coba lagi',del:'Hapus',tool:'Pilih tanda, lalu ketuk bagan.',m:'{0} bulan',y:'{0} tahun',load:'Membuka file...',ios:'iPhone: tekan Bagikan, pilih "Tambah ke Layar Utama", lalu buka dari ikon itu sebelum mengisi data. Di Safari biasa, catatan bisa terhapus kalau 7 hari tidak dipakai.',lose:'Tanda di bagan lama akan terhapus. Lanjut?',back:'Kembali ke hari ini',stop:'Daftar CDC berhenti di umur 5 tahun.',sumA:'Umur',sumO:'Belum bisa',sumE:'Lebih cepat',sumN:'Tidak ada'},
+en:{other:'Indonesia',edit:'Child',today:'Today',chart:'My Denver',
+ hi:'The age line, without a ruler',hip:'Enter the birth date once. The app works out the age and draws the line for you.',
+ name:'Nickname (can stay empty)',born:'Birth date',early:'How many weeks early? (0 if on time)',start:'Save',demo:'Try with an example child',
+ priv:'No account and no server. All notes stay on this phone.',
+ mo:'mo',dy:'d',cor:'corrected age',all:'All',S:'Social',L:'Language',C:'Thinking',M:'Movement',
+ who:'Big movements (WHO range)',open:'Not ticked yet',openp:'Most children (75% or more) can do these by the age shown. Tick what your child can do. If something is missing, try again over the next days and tell your doctor.',
+ now:'Now',nowp:'This is what children learn now. Next target: {0}.',early_:'Ahead',earlyp:'Your child did these before the age shown.',done:'Can do',
+ upto:'By {0}',ally:'All yes',yes:'Yes',no:'Not yet',by:'{0}',half:'half of children {0}, 9 of 10 children {1}',none:'Empty. Nothing left behind here.',later:'{0} more for later ages.',
+ doc:'Summary for the doctor',bak:'Save / send to other phone',res:'Open backup',copied:'Summary copied.',saved:'Backup file made.',restored:'Backup opened.',bad:'This file cannot be opened.',nosave:'This phone does not allow saving.',
+ foot:'This is a notebook, not a test and not a diagnosis. If you are worried, talk to your child’s doctor. Dots: CDC milestone checklists (free at <a href="https://www.cdc.gov/act-early/milestones/" target="_blank" rel="noopener">cdc.gov</a>; CDC does not endorse this app). Green bars: WHO ranges for 6 big movements, 2006.',
+ ct:'Use your own Denver form',cp:'Choose your Denver file (PDF, screenshot or a straight photo). The app draws the age line and enlarges the important part. The file is not sent anywhere.',pick:'Choose file',ex:'Try with an example chart',
+ tap:'Tap {0} on the age scale of the chart.',tap2:'Is the blue line exactly on {0}?',ok:'Yes, exact',again:'Again',rot:'Turn',tapwhy:'Only once for each number. Zoom in first if the text is small.',
+ go:'Go to line',chg:'Change file',date:'Line for date',move:'Move',q:'Try again',del:'Delete',tool:'Choose a mark, then tap the chart.',m:'{0} months',y:'{0} years',load:'Opening the file...',ios:'iPhone: tap Share, choose "Add to Home Screen", then open it from that icon before you enter data. In normal Safari, notes can be deleted after 7 days without use.',lose:'The marks on the old chart will be deleted. Continue?',back:'Back to today',stop:'The CDC lists stop at 5 years.',sumA:'Age',sumO:'Not yet',sumE:'Ahead',sumN:'None'}};
+const t=(k,...a)=>{let s=T[S.lang][k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>S.lang==='id'?v.toFixed(1).replace('.',','):v.toFixed(1);
+const mName=m=>m>=36?t('y',m/12):t('m',m);
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,2600)}
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+function diff(b,d){let m=(d.getFullYear()-b.getFullYear())*12+d.getMonth()-b.getMonth(),k=d.getDate()-b.getDate();if(k<0){m--;k+=new Date(d.getFullYear(),d.getMonth(),0).getDate()}return m<0?{m:0,d:0,dec:0}:{m,d:k,dec:m+k/DAY}}
+// premature children: age is corrected until 2 years, when born more than 2 weeks early
+export function ageOn(child,on){const b=parse(child.born),real=diff(b,on),w=+child.early||0;if(w>2&&real.dec<24){const c=new Date(b);c.setDate(c.getDate()+w*7);return{...diff(c,on),cor:true}}return{...real,cor:false}}
+const age=(on=new Date())=>ageOn(S.child,on);
+const fmt=a=>(a.m>=24?`${Math.floor(a.m/12)} ${S.lang==='id'?'th':'y'} ${a.m%12} ${t('mo')}`:`${a.m} ${t('mo')} ${a.d} ${t('dy')}`);
+const items=[];
+WHO.forEach((x,i)=>items.push({k:'w'+i,who:x[2],m:x[2][7],a:'M',en:x[0],id:x[1]}));
+CDC.forEach(([m,a,l])=>l.forEach((x,i)=>items.push({k:'c'+m+a+i,m,a,en:x[0],id:x[1]})));
+export function group(x,a,yes){const nx=CP.find(c=>c>a)??60;
+ if(yes)return(x.who?a<x.who[5]:x.m>a)?'early':'done';
+ if(x.m<=a)return'open';
+ return(x.who?a>=x.who[0]:x.m===nx)?'now':'later'}
+const yes=x=>S.st[x.k]?.s==='y';
+function row(x,a){const p=v=>Math.max(1.5,Math.min(98.5,50+(v-a.dec)/12*100));let tr,info='';
+ if(x.who){const w=x.who;tr=`<i class="win" style="left:${p(w[0])}%;right:${100-p(w[10])}%"></i><i class="core" style="left:${p(w[4])}%;right:${100-p(w[6])}%"></i>`;info=t('half',num(w[5]),num(w[7]))}
+ else{const q=p(x.m),far=50+(x.m-a.dec)/12*100,lab=(far<1.5?'‹ ':'')+mName(x.m)+(far>98.5?' ›':'');tr=`<i class="dot" style="left:${q}%"></i><em style="${q>60?`right:${100-q}%;margin-right:12px`:`left:${q}%;margin-left:12px`}">${lab}</em>`}
+ const s=S.st[x.k]?.s;
+ return`<div class="row"><p class="txt">${esc(x[S.lang])}</p><div class="yn"><button type="button" data-y="${x.k}" aria-pressed="${s==='y'}">${t('yes')}</button><button type="button" data-n="${x.k}" aria-pressed="${s==='n'}">${t('no')}</button>${info?`<span>${info} ${t('mo')}</span>`:''}</div><div class="track">${tr}<i class="pin"></i></div></div>`}
+function groups(a){const g={open:[],now:[],early:[],done:[],later:[]};items.forEach(x=>{if(S.area&&x.a!==S.area)return;g[group(x,a.dec,yes(x))].push(x)});return g}
+function drawToday(){const a=age(),g=groups(a),nx=CP.find(c=>c>a.dec)??60;let ticks='';
+ for(let m=Math.ceil(a.dec-6);m<=a.dec+6;m++){if(m<0)continue;const big=m%3===0,at=50+(m-a.dec)/12*100;ticks+=`<i class="tick${big?' big':''}" style="left:${at}%">${big&&Math.abs(at-50)>5?`<b>${m}</b>`:''}</i>`}
+ const byCp=[...new Set(g.open.map(x=>x.who?'w':x.m))].sort((p,q)=>(q==='w'?99:q)-(p==='w'?99:p));
+ const openHtml=byCp.map((c,i)=>{const l=g.open.filter(x=>(x.who?'w':x.m)===c),h=c==='w'?t('who'):t('upto',mName(c));return`<details ${i<2||S.openCp===String(c)?'open':''}><summary class="cp"><h3>${h} (${l.length})</h3><button type="button" data-all="${c}">${t('ally')}</button></summary>${l.map(x=>row(x,a)).join('')}</details>`}).join('');
+ const sec=(k,title,p,body)=>`<section class="grp ${k}"><h2>${title}<b>${g[k].length}</b></h2>${p?`<p class="small">${p}</p>`:''}${body}</section>`;
+ $('#today').style.setProperty('--off',(Math.ceil(a.dec-6)-(a.dec-6))/11*100+'%');
+ $('#today').innerHTML=`${iosHint()}<div class="ruler"><div class="in">${ticks}<i class="pin"></i><span class="tag">${S.child.name?esc(S.child.name)+': ':''}${fmt(a)}</span></div></div>
+ ${a.cor?`<p class="small" style="padding:8px 16px 0">${t('cor')}</p>`:''}
+ <div class="chips">${['','S','L','C','M'].map(c=>`<button type="button" data-area="${c}" aria-pressed="${S.area===c}">${t(c||'all')}</button>`).join('')}</div>
+ ${sec('now',t('now'),a.dec>=60?t('stop'):t('nowp',mName(nx)),g.now.map(x=>row(x,a)).join(''))}
+ ${sec('open',t('open'),g.open.length?t('openp'):t('none'),openHtml)}
+ ${g.early.length?sec('early',t('early_'),t('earlyp'),g.early.map(x=>row(x,a)).join('')):''}
+ ${g.done.length?`<details class="grp done"><summary class="cp"><h3>${t('done')} (${g.done.length})</h3></summary>${g.done.map(x=>row(x,a)).join('')}</details>`:''}
+ <p class="small" style="padding:12px 16px 0">${t('later',g.later.length)}</p>
+ <div class="acts"><button type="button" class="main" data-do="doc">${t('doc')}</button><button type="button" data-do="bak">${t('bak')}</button><button type="button" data-do="res">${t('res')}</button></div>
+ <footer>${t('foot')} ${t('priv')}</footer>`}
+export function summary(){const a=age(),ar=S.area;S.area='';const g=groups(a);S.area=ar;const L=l=>l.length?l.map(x=>`- ${x[S.lang]} (${x.who?'WHO 90%: '+num(x.m)+' '+t('mo'):mName(x.m)})`).join('\n'):t('sumN');
+ return`${S.child.name||'Anak'} | ${iso(new Date())}\n${t('sumA')}: ${fmt(a)}${a.cor?' ('+t('cor')+')':''}\n\n${t('sumO')}:\n${L([...g.open,...g.now].filter(x=>S.st[x.k]?.s==='n'))}\n\n${t('sumE')}:\n${L(g.early)}\n\nCDC / WHO`}
+/* ---------- own chart ---------- */
+const db=()=>new Promise((r,j)=>{const q=indexedDB.open('garisumur',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const kv=async(m,k,v)=>{const d=await db();return new Promise((r,j)=>{const o=d.transaction('kv',m==='get'?'readonly':'readwrite').objectStore('kv'),q=m==='get'?o.get(k):o.put(v,k);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})};
+let img=null,z=1,tool='move',pend=null,onDate=iso(new Date());
+async function setImg(b){if(img)URL.revokeObjectURL(img.url);const url=URL.createObjectURL(b),im=new Image();im.src=url;await im.decode();img={url,w:im.naturalWidth,h:im.naturalHeight,b}}
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function keep(c,cal={}){const b=await toBlob(c);await setImg(b);S.cal=cal;S.marks=[];pend=null;save();try{await kv('put','img',b)}catch(e){toast(t('nosave'))}z=0;drawChart()}
+const MAXPX=12e6;
+async function openFile(f){toast(t('load'));const c=document.createElement('canvas');try{
+ if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const p=await import('./vendor/pdf.min.mjs?v=f548e26b');p.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs?v=8860b503',import.meta.url).href;
+  const pg=await(await p.getDocument({data:await f.arrayBuffer()}).promise).getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(6,Math.sqrt(MAXPX/(v0.width*v0.height)))});c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
+ else{const b=await createImageBitmap(f),s=Math.min(1,Math.sqrt(MAXPX/(b.width*b.height)));c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height)}
+ await keep(c)}catch(e){console.error(e);toast(t('bad'))}}
+async function turn(){const im=new Image();im.src=img.url;await im.decode();const c=document.createElement('canvas');c.width=img.h;c.height=img.w;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);await keep(c)}
+// our own example chart, drawn from the CDC and WHO data. It is not the Denver form.
+const exX=m=>140+(m<=24?m*76:24*76+(m-24)/3*76);
+async function example(){const c=document.createElement('canvas'),L=30;c.width=3700;const lanes={},pos=[];const g=document.createElement('canvas').getContext('2d');g.font='19px sans-serif';let y=120;
+ for(const a of'SLCM'){const ends=[];items.filter(i=>i.a===a).sort((p,q)=>(p.who?p.who[4]:p.m)-(q.who?q.who[4]:q.m)).forEach(i=>{let s=i[S.lang];if(s.length>52)s=s.slice(0,50)+'…';const x0=exX(i.who?i.who[4]:i.m),x1=(i.who?Math.max(exX(i.who[7])+10,x0+8):x0+14)+g.measureText(s).width+26;let n=ends.findIndex(e=>e<x0-16);if(n<0){n=ends.length;ends.push(0)}ends[n]=x1;pos.push({i,s,x0,y:y+n*L})});lanes[a]=[y,ends.length*L];y+=ends.length*L+26}
+ c.height=y+60;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+ x.strokeStyle='#cfdedb';x.lineWidth=1;for(let m=0;m<=72;m+=m<24?1:3){x.beginPath();x.moveTo(exX(m),84);x.lineTo(exX(m),y);x.stroke()}
+ x.fillStyle='#10302a';x.font='bold 24px sans-serif';for(const m of DEN){x.textAlign='center';x.fillText(m<=24?m:m/12+(S.lang==='id'?' th':' y'),exX(m),72);x.fillText(m<=24?m:m/12+(S.lang==='id'?' th':' y'),exX(m),y+30)}
+ x.textAlign='left';x.font='20px sans-serif';x.fillText(S.lang==='id'?'Bagan contoh dari data CDC dan WHO. Ini bukan formulir Denver II.':'Example chart from CDC and WHO data. This is not the Denver II form.',20,30);
+ for(const a of'SLCM'){x.save();x.translate(60,lanes[a][0]+lanes[a][1]/2);x.rotate(-Math.PI/2);x.textAlign='center';x.font='bold 26px sans-serif';x.fillText(t(a),0,0);x.restore();x.fillStyle='#10302a';x.fillRect(0,lanes[a][0]+lanes[a][1]+2,c.width,2)}
+ x.font='19px sans-serif';for(const p of pos){const w=p.i.who;let tx=p.x0+14;if(w){x.fillStyle='#fff';x.strokeStyle='#10302a';x.fillRect(p.x0,p.y-9,exX(w[7])-p.x0,19);x.fillStyle='#7fb8a8';x.fillRect(exX(w[6]),p.y-9,exX(w[7])-exX(w[6]),19);x.strokeRect(p.x0,p.y-9,exX(w[7])-p.x0,19);tx=exX(w[7])+8}else{x.fillStyle='#10302a';x.beginPath();x.arc(p.x0,p.y,6,0,7);x.fill()}x.fillStyle='#10302a';x.fillText(p.s,tx,p.y+7)}
+ await keep(c,Object.fromEntries(DEN.map(m=>[m,exX(m)])))}
+export function ends(a){return[[...DEN].reverse().find(m=>m<=a&&m<72)??2,DEN.find(m=>m>a)??72]}
+function xAt(a){const[l,h]=a<2?[2,4]:ends(a);if(S.cal[l]==null||S.cal[h]==null)return null;return S.cal[l]+(a-l)/(h-l)*(S.cal[h]-S.cal[l])}
+function drawChart(){const el=$('#chart');if(!img){el.innerHTML=`<div class="box"><h2>${t('ct')}</h2><p>${t('cp')}</p><div class="btns"><button type="button" class="main" data-do="pick">${t('pick')}</button><button type="button" data-do="ex">${t('ex')}</button></div></div>`;return}
+ const a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec),miss=pair.find(m=>S.cal[m]==null),x=xAt(a.dec),old=$('.stage'),keepS=old&&z?[old.scrollLeft,old.scrollTop]:null;
+ const ask=miss!=null;
+ el.innerHTML=`${ask?`<div class="ask"><p><strong>${pend?t('tap2',mName(miss)):t('tap',mName(miss))}</strong></p>${pend?`<div class="yn"><button type="button" data-nud="-2" aria-label="-">◀</button><button type="button" data-nud="2" aria-label="+">▶</button><button type="button" class="main" data-do="calok">${t('ok')}</button><button type="button" data-do="calno">${t('again')}</button></div>`:`<p class="small" style="margin:0">${t('tapwhy')}</p>`}</div>`
+ :`<div class="bar"><label style="margin:0;font-size:14.5px">${t('date')} <input id="on" type="date" value="${onDate}" style="display:inline-block;width:auto;margin:0"></label></div>`}
+ <div class="bar" style="padding-top:${ask?10:0}px"><button type="button" data-z=".77" aria-label="zoom -">−</button><button type="button" data-z="1.3" aria-label="zoom +">+</button>${ask?`<button type="button" data-do="turn">${t('rot')}</button>${onDate!==iso(new Date())?`<button type="button" class="main" data-do="back">${t('back')}</button>`:''}`:`<button type="button" class="main" data-do="go">${t('go')}</button>`}<button type="button" data-do="pick">${t('chg')}</button></div>
+ <div class="stage" tabindex="0"><div class="sheet"><img src="${img.url}" alt=""></div></div>
+ ${ask?'':`<div class="bar tools">${[['move','move'],['y','yes'],['n','no'],['q','q'],['del','del']].map(([k,l])=>`<button type="button" data-tool="${k}" aria-pressed="${tool===k}">${t(l)}</button>`).join('')}</div><p class="small" style="padding:0 16px">${t('tool')}</p>`}`;
+ const st=$('.stage'),W=st.clientWidth;
+ if(!z){const pm=ask?0:Math.abs(S.cal[pair[1]]-S.cal[pair[0]])/(pair[1]-pair[0]);z=ask?Math.max(W/img.w,Math.min(1,1300/img.w)):Math.min(1.5,Math.max(W/img.w,W/(7*pm)))}
+ const sh=$('.sheet');const lay=()=>{sh.style.width=img.w*z+'px';sh.style.height=img.h*z+'px';sh.querySelectorAll('.al,.mk').forEach(e=>e.remove());
+  if(ask){if(pend!=null)sh.insertAdjacentHTML('beforeend',`<div class="al soft" style="left:${pend*z}px"></div>`)}
+  else{sh.insertAdjacentHTML('beforeend',`<div class="al" style="left:${x*z}px"><span class="tag">${fmt(a)}</span></div>`+S.marks.map((m,i)=>`<button type="button" class="mk ${m.t}" data-mk="${i}" style="left:${m.x*z}px;top:${m.y*z}px" aria-label="${esc(m.d)}">${{y:'✓',n:'–',q:'?'}[m.t]}</button>`).join(''))}};
+ lay();st._lay=lay;st._x=x;
+ if(keepS)st.scrollTo(...keepS);else if(!ask)center()}
+function center(){const s=$('.stage');if(s&&s._x!=null)s.scrollLeft=s._x*z-s.clientWidth/2}
+/* ---------- events ---------- */
+function show(){document.documentElement.lang=S.lang;$('#lang').textContent=t('other');$('#edit').textContent=t('edit');$('#edit').hidden=!S.child;
+ document.querySelectorAll('nav button').forEach(b=>{b.textContent=t(b.dataset.tab);b.setAttribute('aria-pressed',S.tab===b.dataset.tab)});
+ const setup=!S.child||S.editing;$('#setup').hidden=!setup;$('#nav').hidden=setup;$('#today').hidden=setup||S.tab!=='today';$('#chart').hidden=setup||S.tab!=='chart';
+ if(setup){const c=S.child||{};$('#setup').innerHTML=`${iosHint()}<form class="box" id="f"><h2>${t('hi')}</h2><p>${t('hip')}</p><label>${t('name')}<input name="name" maxlength="20" autocomplete="off" value="${esc(c.name||'')}"></label><label>${t('born')}<input name="born" type="date" required min="2018-01-01" max="${iso(new Date())}" value="${c.born||''}"></label><label>${t('early')}<input name="early" type="number" min="0" max="17" inputmode="numeric" value="${c.early||0}"></label><div class="btns"><button class="main">${t('start')}</button>${S.child?'':`<button type="button" data-do="demo">${t('demo')}</button>`}</div><p class="small" style="margin:14px 0 0">${t('priv')}</p></form>`;return}
+ S.tab==='today'?drawToday():drawChart()}
+function share(name,text,type){const f=new File([text],name,{type});if(navigator.canShare?.({files:[f]})&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){navigator.share({files:[f]}).catch(()=>{});return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast(t('saved'))}
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+const DO={
+ demo(){const d=new Date();d.setMonth(d.getMonth()-12);d.setDate(d.getDate()-9);S.child={name:S.lang==='id'?'Contoh':'Example',born:iso(d),early:0};items.forEach(x=>{if((x.who?x.who[7]:x.m)<=9)S.st[x.k]={s:'y',d:iso(d)}});['c12S0','c12L0','c12M0','c15S2','c15L3'].forEach(k=>S.st[k]={s:'y',d:iso(new Date())});S.st.c12L2={s:'n',d:iso(new Date())};S.demo=true;save();show()},
+ async doc(){const s=summary();if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){try{await navigator.share({text:s});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(s);toast(t('copied'))}catch(e){toast(s.slice(0,120))}},
+ async bak(){share('garis-umur.json',JSON.stringify({v:1,S,img:img?await b64(img.b):null}),'application/json')},
+ res(){$('#bfile').click()},pick(){if(S.marks.length&&!confirm(t('lose')))return;$('#file').click()},ex(){example()},turn(){turn()},
+ go(){z=0;const s=$('.stage');s.remove();drawChart()},
+ calok(){const a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec),m=pair.find(k=>S.cal[k]==null);S.cal[m]=pend;pend=null;save();if(pair.every(k=>S.cal[k]!=null)){z=0;$('.stage').remove()}drawChart()},
+ calno(){pend=null;drawChart()},
+ back(){onDate=iso(new Date());pend=null;z=0;$('.stage').remove();drawChart()}};
+document.addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset;
+ if(!b){const st=e.target.closest('.stage');if(!st||!img)return;const r=$('.sheet').getBoundingClientRect(),x=(e.clientX-r.left)/z,y=(e.clientY-r.top)/z;if(x<0||y<0||x>img.w||y>img.h)return;
+  if($('.ask')){pend=x;drawChart()}else if('ynq'.includes(tool)&&tool.length===1){S.marks.push({x,y,t:tool,d:onDate});save();st._lay()}return}
+ if(b.id==='lang'){S.lang=S.lang==='id'?'en':'id';save();show()}
+ else if(b.id==='edit'){S.editing=!S.editing;show()}
+ else if(d.tab){S.tab=d.tab;z=0;save();show();scrollTo(0,0)}
+ else if(d.area!=null){S.area=d.area;save();drawToday()}
+ else if(d.y||d.n){const k=d.y||d.n,s=d.y?'y':'n';if(S.st[k]?.s===s)delete S.st[k];else S.st[k]={s,d:iso(new Date())};save();const y=scrollY;drawToday();scrollTo(0,y)}
+ else if(d.all){e.preventDefault();items.forEach(x=>{if((d.all==='w'?x.who:!x.who&&x.m===+d.all)&&(!S.area||x.a===S.area)&&group(x,age().dec,yes(x))==='open'&&S.st[x.k]?.s!=='n')S.st[x.k]={s:'y',d:iso(new Date())}});save();drawToday()}
+ else if(d.z){const s=$('.stage'),cx=(s.scrollLeft+s.clientWidth/2)/z,cy=(s.scrollTop+s.clientHeight/2)/z;z=Math.max(.08,Math.min(3,z*+d.z));s._lay();s.scrollTo(cx*z-s.clientWidth/2,cy*z-s.clientHeight/2)}
+ else if(d.nud){pend+=+d.nud;drawChart()}
+ else if(d.tool){tool=d.tool;document.querySelectorAll('[data-tool]').forEach(q=>q.setAttribute('aria-pressed',q.dataset.tool===tool))}
+ else if(d.mk!=null){if(tool==='del'){S.marks.splice(+d.mk,1);save();$('.stage')._lay()}else toast(S.marks[+d.mk].d)}
+ else if(d.do)DO[d.do]()});
+document.addEventListener('submit',e=>{e.preventDefault();navigator.storage?.persist?.().catch(()=>{});const f=new FormData(e.target);if(S.demo){S.st={};S.demo=false}S.child={name:f.get('name').trim(),born:f.get('born'),early:+f.get('early')||0};S.editing=false;z=0;save();show()});
+document.addEventListener('change',async e=>{if(e.target.id==='file'&&e.target.files[0]){await openFile(e.target.files[0]);e.target.value=''}
+ if(e.target.id==='on'&&e.target.value){onDate=e.target.value;z=0;$('.stage').remove();drawChart()}
+ if(e.target.id==='bfile'&&e.target.files[0]){try{const j=JSON.parse(await e.target.files[0].text());if(!j.S?.child)throw 0;S=Object.assign(S,j.S);S.marks=(S.marks||[]).filter(m=>['y','n','q'].includes(m.t)&&isFinite(m.x)&&isFinite(m.y));if(j.img?.startsWith('data:image/')){const b=await(await fetch(j.img)).blob();await kv('put','img',b);await setImg(b)}else{img=null;await kv('put','img',null)}z=0;save();show();toast(t('restored'))}catch(x){toast(t('bad'))}e.target.value=''}});
+S.editing=false;
+kv('get','img').then(b=>b&&setImg(b)).catch(()=>{}).finally(show);
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})</script>
+</body>
+</html>
