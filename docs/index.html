@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Garis Umur</title>
+<title>Capaian Tumbuh Kembang</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f3d36">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +20,7 @@ button.main{background:var(--deep);color:#fff}
 button[aria-pressed=true]{background:var(--deep);color:#fff}
 :focus-visible{outline:3px solid var(--early);outline-offset:2px}
 [hidden]{display:none!important}
-h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h1{font-size:18.5px;line-height:1.15;margin:0;letter-spacing:-.01em}
 h2{font-size:21px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
 h3{font-size:16px;margin:0}
 p{margin:0 0 10px}
@@ -33,7 +33,7 @@ header button{background:transparent;color:#fff;border-color:#ffffff80;padding:6
 label{display:block;font-weight:600;margin:0 0 14px}
 label input{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 12px;border:1.5px solid var(--mute);border-radius:10px;background:#fff;font-weight:400}
 nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--grid);display:flex;padding:8px var(--pad) calc(8px + env(safe-area-inset-bottom));gap:8px;z-index:9}
-nav button{flex:1;border-color:transparent}
+nav button{flex:1;border-color:transparent;padding:8px 6px}
 /* ruler: 12 months wide, the child is always in the middle */
 .ruler{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1.5px solid var(--deep);height:66px}
 .ruler .in{position:relative;height:100%;margin:0 var(--pad)}
@@ -73,7 +73,17 @@ footer{padding:20px var(--pad);font-size:14.5px;color:var(--mute)}
 footer a{color:inherit}
 .acts{display:flex;flex-wrap:wrap;gap:8px;padding:12px var(--pad)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
-/* own chart */
+/* chart */
+.seg{display:flex;margin:12px var(--pad) 0;border:1.5px solid var(--deep);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;padding:8px 6px}
+.autop{padding:8px var(--pad) 0;margin:0}
+.autop span{white-space:nowrap}
+.autop b{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;color:#fff;font-size:13px;background:var(--done)}
+.autop b.n{background:var(--open)}
+.ask+.bar{padding-top:10px}
+.seg+.ask{margin-top:12px;border-top:1px solid var(--grid)}
+.guide{display:block;width:100%;max-width:340px;height:56px;margin:0 0 4px}
+.steps{margin:10px 0 16px;padding-left:24px}.steps li{margin-bottom:8px}.steps li::marker{font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px var(--pad)}
 .bar input{min-height:44px;border:1.5px solid var(--mute);border-radius:10px;padding:4px 8px;background:#fff}
 .bar button{padding:6px 14px}
@@ -83,20 +93,22 @@ footer a{color:inherit}
 .tools{flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:8px var(--pad)}
 .tools button{flex:1 0 auto;padding:6px 9px;font-size:15.5px}
 @media(max-width:380px){.tools{gap:4px;padding:8px 10px}.tools button{padding:6px 5px;font-size:14.5px}}
-.stage{overflow:auto;height:calc(100dvh - 336px);min-height:300px;background:#dfeae7;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.stage{overflow:auto;height:400px;min-height:240px;background:#dfeae7;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .sheet{position:relative}
-.sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.sheet img,.sheet canvas{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .al{position:absolute;top:0;height:100%;width:0;border-left:3px solid var(--line);margin-left:-1.5px;pointer-events:none}
+.al{transform-origin:0 0}
+.fnd{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border:3px solid var(--early);border-radius:50%;pointer-events:none}
 .al.soft{border-left:2px dashed var(--early)}
 .al span{position:sticky;top:6px;display:inline-block;margin-left:4px}
 .mk{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;color:#fff;font-weight:800;display:grid;place-items:center;font-size:17px;padding:0;min-height:0;box-shadow:0 1px 3px #0006}
 .mk.y{background:var(--done)}.mk.n{background:var(--open)}.mk.q{background:var(--early)}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:88vw;font-size:15.5px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:20;width:max-content;max-width:88vw;font-size:15.5px}
 @media (min-width:760px){.row,.ruler{border-radius:0}}
 </style>
 </head>
 <body>
-<header><h1>Garis Umur</h1><button id="lang" type="button">English</button><button id="edit" type="button"></button></header>
+<header><h1 id="app">Capaian Tumbuh Kembang</h1><button id="lang" type="button">English</button><button id="edit" type="button"></button></header>
 <div class="wrap">
 <section id="setup" hidden></section>
 <main id="today" hidden></main>
@@ -111,14 +123,14 @@ import {CDC,WHO} from './data.js?v=9d34a9ed';
 const $=s=>document.querySelector(s), KEY='garisumur.v1', DAY=30.4375;
 const CP=[2,4,6,9,12,15,18,24,30,36,48,60], DEN=[2,4,6,9,12,15,18,24,36,48,60,72];
 let S=null; try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-S=Object.assign({lang:'id',child:null,st:{},cal:{},marks:[],area:'',tab:'today'},S||{});
+S=Object.assign({lang:'id',child:null,st:{},cal:{},marks:[],area:'',tab:'today',mode:null},S||{});
 const IOS=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&!navigator.standalone;
 const iosHint=()=>IOS?`<p class="hint">${t('ios')}</p>`:'';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(t('nosave'))}};
 const T={
-id:{other:'English',edit:'Data anak',today:'Hari ini',chart:'Denver saya',
- hi:'Garis umur, tanpa penggaris',hip:'Isi tanggal lahir sekali. Aplikasi menghitung umur dan menggambar garisnya untukmu.',
- name:'Nama panggilan (boleh kosong)',born:'Tanggal lahir',early:'Lahir lebih awal berapa minggu? (0 kalau cukup bulan)',start:'Simpan',demo:'Coba dengan contoh anak',
+id:{other:'EN',otherl:'English',edit:'Data anak',app:'Capaian Tumbuh Kembang',today:'Capaian hari ini',chart:'Lihat bagan',
+ hi:'Data anak',hip:'Isi data anakmu, bukan data orang tua. Umur anak dihitung otomatis.',
+ name:'Nama panggilan anak (boleh kosong)',born:'Tanggal lahir anak',early:'Anak lahir lebih awal berapa minggu? (0 kalau cukup bulan)',start:'Simpan',demo:'Coba dengan contoh anak',
  priv:'Tidak ada akun dan tidak ada server. Semua catatan hanya ada di HP ini.',
  mo:'bln',dy:'hr',cor:'umur koreksi',all:'Semua',S:'Sosial',L:'Bahasa',C:'Berpikir',M:'Gerak',
  who:'Gerakan besar (rentang WHO)',open:'Belum dicentang',openp:'Kebanyakan anak (75% atau lebih) sudah bisa di umur yang tertulis. Centang yang sudah bisa. Kalau ada yang belum, coba lagi beberapa hari ini dan ceritakan ke dokter.',
@@ -126,12 +138,13 @@ id:{other:'English',edit:'Data anak',today:'Hari ini',chart:'Denver saya',
  upto:'Sampai {0}',ally:'Semua bisa',yes:'Bisa',no:'Belum',by:'{0}',half:'separuh anak {0}, 9 dari 10 anak {1}',none:'Kosong. Tidak ada yang tertinggal di sini.',later:'{0} hal lagi untuk umur berikutnya.',
  doc:'Ringkasan untuk dokter',bak:'Simpan / kirim ke HP lain',res:'Buka cadangan',copied:'Ringkasan disalin.',saved:'File cadangan dibuat.',restored:'Cadangan dibuka.',bad:'File ini tidak bisa dibuka.',nosave:'HP ini tidak mengizinkan penyimpanan.',
  foot:'Ini buku catatan, bukan tes dan bukan diagnosis. Kalau khawatir, bicara dengan dokter anak. Titik: daftar milestone CDC (gratis di <a href="https://www.cdc.gov/act-early/milestones/" target="_blank" rel="noopener">cdc.gov</a>; CDC tidak mendukung aplikasi ini). Batang hijau: rentang WHO untuk 6 gerakan besar, 2006. Terjemahan Indonesia belum dicek tenaga kesehatan.',
- ct:'Pakai lembar Denver milikmu',cp:'Pilih file Denver-mu (PDF, screenshot, atau foto yang lurus). Aplikasi menggambar garis umur dan memperbesar bagian yang penting. File tidak dikirim ke mana pun.',pick:'Pilih file',ex:'Coba dengan bagan contoh',
- tap:'Ketuk angka {0} pada skala umur di bagan.',tap2:'Garis biru sudah tepat di angka {0}?',ok:'Ya, tepat',again:'Ulang',rot:'Putar',tapwhy:'Cukup sekali untuk tiap angka. Perbesar dulu kalau tulisannya kecil.',
+ mauto:'Dari isian saya',mfile:'File Denver saya',autop:'Terisi otomatis dari "Capaian hari ini". <span><b class="y">✓</b> bisa</span>, <span><b class="n">–</b> belum</span>. Data CDC dan WHO, bukan formulir Denver II.',
+ ct:'Pakai file Denver sendiri',s1:'Pilih file Denver-mu: PDF, screenshot, atau foto yang lurus.',s2:'Aplikasi mencari skala umur di foto dan memasang garis merah sesuai umur anak.',s3:'Cek garisnya. Kalau skalanya tidak ketemu, kamu cukup mengetuk dua angka.',cp:'File tidak dikirim ke mana pun. Bagan ini terpisah: tandanya kamu isi sendiri di bagan.',pick:'Pilih file',
+ seek:'Mencari skala umur di bagan...',autoh:'Garis dipasang otomatis di umur {0}',autot:'Cek dulu: lingkaran biru harus ada tepat di angka {0} dan {1}.',autoy:'Sudah tepat',auton:'Salah, atur sendiri',nf:'Skala umur tidak ketemu otomatis. Bantu dengan dua ketukan.',tapb:'Umur anak {0}, jadi garisnya ada sebelum {1}. Angka {1} dan {2} dipakai sebagai patokan.',step:'Ketukan {0} dari 2',tap:'Cari dan ketuk angka {0} di bagan',done3:'Garis sudah terpasang di umur {0}.',tap2:'Garis biru sudah tepat di angka {0}?',ok:'Ya, tepat',again:'Ulang',rot:'Putar',tapwhy:'Umur anak {0}, jadi garisnya ada di antara {1} dan {2}. Geser bagan sampai angkanya terlihat di skala umur.',
  go:'Ke garis',chg:'Ganti file',date:'Garis untuk tanggal',move:'Geser',q:'Coba lagi',del:'Hapus',tool:'Pilih tanda, lalu ketuk bagan.',m:'{0} bulan',y:'{0} tahun',load:'Membuka file...',ios:'iPhone: tekan Bagikan, pilih "Tambah ke Layar Utama", lalu buka dari ikon itu sebelum mengisi data. Di Safari biasa, catatan bisa terhapus kalau 7 hari tidak dipakai.',lose:'Tanda di bagan lama akan terhapus. Lanjut?',back:'Kembali ke hari ini',stop:'Daftar CDC berhenti di umur 5 tahun.',sumA:'Umur',sumO:'Belum bisa',sumE:'Lebih cepat',sumN:'Tidak ada'},
-en:{other:'Indonesia',edit:'Child',today:'Today',chart:'My Denver',
- hi:'The age line, without a ruler',hip:'Enter the birth date once. The app works out the age and draws the line for you.',
- name:'Nickname (can stay empty)',born:'Birth date',early:'How many weeks early? (0 if on time)',start:'Save',demo:'Try with an example child',
+en:{other:'ID',otherl:'Bahasa Indonesia',edit:'Child',app:'Development Milestones',today:'Milestones today',chart:'See the chart',
+ hi:'Your child',hip:'Enter your child’s details, not your own. The age is worked out for you.',
+ name:'Child’s nickname (can stay empty)',born:'Child’s birth date',early:'How many weeks early was your child born? (0 if on time)',start:'Save',demo:'Try with an example child',
  priv:'No account and no server. All notes stay on this phone.',
  mo:'mo',dy:'d',cor:'corrected age',all:'All',S:'Social',L:'Language',C:'Thinking',M:'Movement',
  who:'Big movements (WHO range)',open:'Not ticked yet',openp:'Most children (75% or more) can do these by the age shown. Tick what your child can do. If something is missing, try again over the next days and tell your doctor.',
@@ -139,10 +152,11 @@ en:{other:'Indonesia',edit:'Child',today:'Today',chart:'My Denver',
  upto:'By {0}',ally:'All yes',yes:'Yes',no:'Not yet',by:'{0}',half:'half of children {0}, 9 of 10 children {1}',none:'Empty. Nothing left behind here.',later:'{0} more for later ages.',
  doc:'Summary for the doctor',bak:'Save / send to other phone',res:'Open backup',copied:'Summary copied.',saved:'Backup file made.',restored:'Backup opened.',bad:'This file cannot be opened.',nosave:'This phone does not allow saving.',
  foot:'This is a notebook, not a test and not a diagnosis. If you are worried, talk to your child’s doctor. Dots: CDC milestone checklists (free at <a href="https://www.cdc.gov/act-early/milestones/" target="_blank" rel="noopener">cdc.gov</a>; CDC does not endorse this app). Green bars: WHO ranges for 6 big movements, 2006.',
- ct:'Use your own Denver form',cp:'Choose your Denver file (PDF, screenshot or a straight photo). The app draws the age line and enlarges the important part. The file is not sent anywhere.',pick:'Choose file',ex:'Try with an example chart',
- tap:'Tap {0} on the age scale of the chart.',tap2:'Is the blue line exactly on {0}?',ok:'Yes, exact',again:'Again',rot:'Turn',tapwhy:'Only once for each number. Zoom in first if the text is small.',
+ mauto:'From my answers',mfile:'My Denver file',autop:'Filled in from "Milestones today". <span><b class="y">✓</b> can do</span>, <span><b class="n">–</b> not yet</span>. CDC and WHO data, not the Denver II form.',
+ ct:'Use your own Denver file',s1:'Choose your Denver file: PDF, screenshot or a straight photo.',s2:'The app looks for the age scale in the picture and puts the red line at your child’s age.',s3:'Check the line. If the scale is not found, you only tap two numbers.',cp:'The file is not sent anywhere. This chart is separate: you put the marks on it yourself.',pick:'Choose file',
+ seek:'Looking for the age scale on the chart...',autoh:'The line was placed automatically at {0}',autot:'Please check: the blue circles must be exactly on {0} and {1}.',autoy:'It is right',auton:'Wrong, I set it myself',nf:'The age scale was not found. Please help with two taps.',tapb:'Your child is {0} old, so the line goes before {1}. The numbers {1} and {2} are used as a guide.',step:'Tap {0} of 2',tap:'Find and tap {0} on the chart',done3:'The line is now at {0}.',tap2:'Is the blue line exactly on {0}?',ok:'Yes, exact',again:'Again',rot:'Turn',tapwhy:'Your child is {0} old, so the line goes between {1} and {2}. Move the chart until you see the number on the age scale.',
  go:'Go to line',chg:'Change file',date:'Line for date',move:'Move',q:'Try again',del:'Delete',tool:'Choose a mark, then tap the chart.',m:'{0} months',y:'{0} years',load:'Opening the file...',ios:'iPhone: tap Share, choose "Add to Home Screen", then open it from that icon before you enter data. In normal Safari, notes can be deleted after 7 days without use.',lose:'The marks on the old chart will be deleted. Continue?',back:'Back to today',stop:'The CDC lists stop at 5 years.',sumA:'Age',sumO:'Not yet',sumE:'Ahead',sumN:'None'}};
-const t=(k,...a)=>{let s=T[S.lang][k]??k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s};
+const t=(k,...a)=>{let s=T[S.lang][k]??k;a.forEach((v,i)=>s=s.replaceAll('{'+i+'}',v));return s};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=v=>S.lang==='id'?v.toFixed(1).replace('.',','):v.toFixed(1);
 const mName=m=>m>=36?t('y',m/12):t('m',m);
@@ -189,48 +203,73 @@ export function summary(){const a=age(),ar=S.area;S.area='';const g=groups(a);S.
 /* ---------- own chart ---------- */
 const db=()=>new Promise((r,j)=>{const q=indexedDB.open('garisumur',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const kv=async(m,k,v)=>{const d=await db();return new Promise((r,j)=>{const o=d.transaction('kv',m==='get'?'readonly':'readwrite').objectStore('kv'),q=m==='get'?o.get(k):o.put(v,k);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})};
-let img=null,z=1,tool='move',pend=null,onDate=iso(new Date());
+let img=null,z=0,tool='move',pend=null,onDate=iso(new Date());
 async function setImg(b){if(img)URL.revokeObjectURL(img.url);const url=URL.createObjectURL(b),im=new Image();im.src=url;await im.decode();img={url,w:im.naturalWidth,h:im.naturalHeight,b}}
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
-async function keep(c,cal={}){const b=await toBlob(c);await setImg(b);S.cal=cal;S.marks=[];pend=null;save();try{await kv('put','img',b)}catch(e){toast(t('nosave'))}z=0;drawChart()}
+async function keep(c,tried=false,cal={}){const b=await toBlob(c);await setImg(b);S.cal=cal;S.rows=null;S.auto=false;S.nf=false;S.tried=tried;S.marks=[];S.mode='file';pend=null;save();try{await kv('put','img',b)}catch(e){toast(t('nosave'))}z=0;drawChart()}
 const MAXPX=12e6;
 async function openFile(f){toast(t('load'));const c=document.createElement('canvas');try{
  if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){const p=await import('./vendor/pdf.min.mjs?v=f548e26b');p.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs?v=8860b503',import.meta.url).href;
   const pg=await(await p.getDocument({data:await f.arrayBuffer()}).promise).getPage(1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(6,Math.sqrt(MAXPX/(v0.width*v0.height)))});c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise}
  else{const b=await createImageBitmap(f),s=Math.min(1,Math.sqrt(MAXPX/(b.width*b.height)));c.width=b.width*s;c.height=b.height*s;c.getContext('2d').drawImage(b,0,0,c.width,c.height)}
- await keep(c)}catch(e){console.error(e);toast(t('bad'))}}
-async function turn(){const im=new Image();im.src=img.url;await im.decode();const c=document.createElement('canvas');c.width=img.h;c.height=img.w;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);await keep(c)}
-// our own example chart, drawn from the CDC and WHO data. It is not the Denver form.
+ await keep(c);$('#toast').hidden=true}catch(e){console.error(e);toast(t('bad'))}}
+async function turned(){const im=new Image();im.src=img.url;await im.decode();const c=document.createElement('canvas');c.width=img.h;c.height=img.w;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);return c}
+async function turn(){await keep(await turned(),true)}
+// looks once for the age scale in every new file (also in files from before this function existed)
+let seeking=false;
+async function seek(){seeking=true;drawChart();const was=img;let ok=false;try{await new Promise(r=>setTimeout(r,60));const{findScale}=await import('./detect.js?v=a04a6995'),im=new Image();im.src=img.url;await im.decode();
+  const f=await findScale(im,img.w,img.h,S.marks.length||Object.keys(S.cal).length?[0]:[0,1,3,2]),a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec);
+  if(img===was&&f&&pair.every(m=>f.rows[0].x[m]!=null)){for(let i=0;i<f.turn;i++)await keep(await turned(),true);S.cal={...f.rows[0].x};S.rows=f.rows;S.auto=true;ok=true}}catch(e){console.error(e)}
+ seeking=false;if(img!==was&&!ok)return S.mode==='file'&&drawChart();S.tried=true;S.nf=!ok;save();if(S.tab==='chart'&&S.mode==='file'){z=0;pend=null;$('.stage')?.remove();drawChart()}}
+// automatic chart, drawn from the CDC and WHO data and the ticks of the child. It is not the Denver form.
 const exX=m=>140+(m<=24?m*76:24*76+(m-24)/3*76);
-async function example(){const c=document.createElement('canvas'),L=30;c.width=3700;const lanes={},pos=[];const g=document.createElement('canvas').getContext('2d');g.font='19px sans-serif';let y=120;
- for(const a of'SLCM'){const ends=[];items.filter(i=>i.a===a).sort((p,q)=>(p.who?p.who[4]:p.m)-(q.who?q.who[4]:q.m)).forEach(i=>{let s=i[S.lang];if(s.length>52)s=s.slice(0,50)+'…';const x0=exX(i.who?i.who[4]:i.m),x1=(i.who?Math.max(exX(i.who[7])+10,x0+8):x0+14)+g.measureText(s).width+26;let n=ends.findIndex(e=>e<x0-16);if(n<0){n=ends.length;ends.push(0)}ends[n]=x1;pos.push({i,s,x0,y:y+n*L})});lanes[a]=[y,ends.length*L];y+=ends.length*L+26}
+let autoC=null,autoKey='';
+function autoChart(){const key=S.lang+JSON.stringify(S.st);if(autoC&&autoKey===key)return autoC;const st=i=>S.st[i.k]?.s,c=document.createElement('canvas'),L=30;c.width=3700;const lanes={},pos=[];const g=document.createElement('canvas').getContext('2d');g.font='19px sans-serif';let y=120;
+ for(const a of'SLCM'){const ends=[];items.filter(i=>i.a===a).sort((p,q)=>(p.who?p.who[4]:p.m)-(q.who?q.who[4]:q.m)).forEach(i=>{let s=i[S.lang];if(s.length>52)s=s.slice(0,50)+'…';const x0=exX(i.who?i.who[4]:i.m),x1=(i.who?Math.max(exX(i.who[7])+10,x0+8):x0+14)+g.measureText(s).width+(i.who&&st(i)?52:30);let n=ends.findIndex(e=>e<x0-16);if(n<0){n=ends.length;ends.push(0)}ends[n]=x1;pos.push({i,s,x0,y:y+n*L})});lanes[a]=[y,ends.length*L];y+=ends.length*L+26}
  c.height=y+60;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
  x.strokeStyle='#cfdedb';x.lineWidth=1;for(let m=0;m<=72;m+=m<24?1:3){x.beginPath();x.moveTo(exX(m),84);x.lineTo(exX(m),y);x.stroke()}
  x.fillStyle='#10302a';x.font='bold 24px sans-serif';for(const m of DEN){x.textAlign='center';x.fillText(m<=24?m:m/12+(S.lang==='id'?' th':' y'),exX(m),72);x.fillText(m<=24?m:m/12+(S.lang==='id'?' th':' y'),exX(m),y+30)}
- x.textAlign='left';x.font='20px sans-serif';x.fillText(S.lang==='id'?'Bagan contoh dari data CDC dan WHO. Ini bukan formulir Denver II.':'Example chart from CDC and WHO data. This is not the Denver II form.',20,30);
+ x.textAlign='left';x.font='20px sans-serif';x.fillText(S.lang==='id'?'Bagan dari data CDC dan WHO. Ini bukan formulir Denver II.':'Chart from CDC and WHO data. This is not the Denver II form.',20,30);
  for(const a of'SLCM'){x.save();x.translate(60,lanes[a][0]+lanes[a][1]/2);x.rotate(-Math.PI/2);x.textAlign='center';x.font='bold 26px sans-serif';x.fillText(t(a),0,0);x.restore();x.fillStyle='#10302a';x.fillRect(0,lanes[a][0]+lanes[a][1]+2,c.width,2)}
- x.font='19px sans-serif';for(const p of pos){const w=p.i.who;let tx=p.x0+14;if(w){x.fillStyle='#fff';x.strokeStyle='#10302a';x.fillRect(p.x0,p.y-9,exX(w[7])-p.x0,19);x.fillStyle='#7fb8a8';x.fillRect(exX(w[6]),p.y-9,exX(w[7])-exX(w[6]),19);x.strokeRect(p.x0,p.y-9,exX(w[7])-p.x0,19);tx=exX(w[7])+8}else{x.fillStyle='#10302a';x.beginPath();x.arc(p.x0,p.y,6,0,7);x.fill()}x.fillStyle='#10302a';x.fillText(p.s,tx,p.y+7)}
- await keep(c,Object.fromEntries(DEN.map(m=>[m,exX(m)])))}
+ const badge=(bx,by,k)=>{x.fillStyle=k==='y'?'#13694a':'#984405';x.beginPath();x.arc(bx,by,11.5,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();if(k==='y'){x.moveTo(bx-5.5,by+.5);x.lineTo(bx-1.5,by+4.5);x.lineTo(bx+5.5,by-4.5)}else{x.moveTo(bx-5.5,by);x.lineTo(bx+5.5,by)}x.stroke();x.lineWidth=1};
+ x.font='19px sans-serif';for(const p of pos){const w=p.i.who;let tx=p.x0+14;if(w){x.fillStyle='#fff';x.strokeStyle='#10302a';x.fillRect(p.x0,p.y-9,exX(w[7])-p.x0,19);x.fillStyle='#7fb8a8';x.fillRect(exX(w[6]),p.y-9,exX(w[7])-exX(w[6]),19);x.strokeRect(p.x0,p.y-9,exX(w[7])-p.x0,19);tx=exX(w[7])+8;if(st(p.i)){badge(tx+11,p.y,st(p.i));tx+=26}}else if(st(p.i)){badge(p.x0,p.y,st(p.i));tx+=4}else{x.fillStyle='#10302a';x.beginPath();x.arc(p.x0,p.y,6,0,7);x.fill()}x.fillStyle='#10302a';x.fillText(p.s,tx,p.y+7)}
+ autoKey=key;return autoC=c}
+const autoCal=Object.fromEntries(DEN.map(m=>[m,exX(m)]));
+// the first version stored the example chart like an own file: without marks it is not needed any more
+function tidy(){const ex=S.cal[2]===exX(2)&&S.cal[72]===exX(72);if(ex&&!S.marks.length){img=null;S.cal={};kv('put','img',null).catch(()=>{});S.mode='auto'}if(!S.mode)S.mode=img?'file':'auto';save()}
 export function ends(a){return[[...DEN].reverse().find(m=>m<=a&&m<72)??2,DEN.find(m=>m>a)??72]}
-function xAt(a){const[l,h]=a<2?[2,4]:ends(a);if(S.cal[l]==null||S.cal[h]==null)return null;return S.cal[l]+(a-l)/(h-l)*(S.cal[h]-S.cal[l])}
-function drawChart(){const el=$('#chart');if(!img){el.innerHTML=`<div class="box"><h2>${t('ct')}</h2><p>${t('cp')}</p><div class="btns"><button type="button" class="main" data-do="pick">${t('pick')}</button><button type="button" data-do="ex">${t('ex')}</button></div></div>`;return}
- const a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec),miss=pair.find(m=>S.cal[m]==null),x=xAt(a.dec),old=$('.stage'),keepS=old&&z?[old.scrollLeft,old.scrollTop]:null;
- const ask=miss!=null;
- el.innerHTML=`${ask?`<div class="ask"><p><strong>${pend?t('tap2',mName(miss)):t('tap',mName(miss))}</strong></p>${pend?`<div class="yn"><button type="button" data-nud="-2" aria-label="-">◀</button><button type="button" data-nud="2" aria-label="+">▶</button><button type="button" class="main" data-do="calok">${t('ok')}</button><button type="button" data-do="calno">${t('again')}</button></div>`:`<p class="small" style="margin:0">${t('tapwhy')}</p>`}</div>`
- :`<div class="bar"><label style="margin:0;font-size:14.5px">${t('date')} <input id="on" type="date" value="${onDate}" style="display:inline-block;width:auto;margin:0"></label></div>`}
- <div class="bar" style="padding-top:${ask?10:0}px"><button type="button" data-z=".77" aria-label="zoom -">−</button><button type="button" data-z="1.3" aria-label="zoom +">+</button>${ask?`<button type="button" data-do="turn">${t('rot')}</button>${onDate!==iso(new Date())?`<button type="button" class="main" data-do="back">${t('back')}</button>`:''}`:`<button type="button" class="main" data-do="go">${t('go')}</button>`}<button type="button" data-do="pick">${t('chg')}</button></div>
- <div class="stage" tabindex="0"><div class="sheet"><img src="${img.url}" alt=""></div></div>
- ${ask?'':`<div class="bar tools">${[['move','move'],['y','yes'],['n','no'],['q','q'],['del','del']].map(([k,l])=>`<button type="button" data-tool="${k}" aria-pressed="${tool===k}">${t(l)}</button>`).join('')}</div><p class="small" style="padding:0 16px">${t('tool')}</p>`}`;
- const st=$('.stage'),W=st.clientWidth;
- if(!z){const pm=ask?0:Math.abs(S.cal[pair[1]]-S.cal[pair[0]])/(pair[1]-pair[0]);z=ask?Math.max(W/img.w,Math.min(1,1300/img.w)):Math.min(1.5,Math.max(W/img.w,W/(7*pm)))}
- const sh=$('.sheet');const lay=()=>{sh.style.width=img.w*z+'px';sh.style.height=img.h*z+'px';sh.querySelectorAll('.al,.mk').forEach(e=>e.remove());
+function xAt(a,cal){const[l,h]=a<2?[2,4]:ends(a);if(cal[l]==null||cal[h]==null)return null;return cal[l]+(a-l)/(h-l)*(cal[h]-cal[l])}
+// the line for age a: x at the top edge of the picture and its slope (a photo is never perfectly straight)
+function lineAt(a,cal,rows){const x=xAt(a,cal),R=(rows||[]).map(r=>{const X=xAt(a,r.x);return X==null?null:{x:X,y:r.c+r.d*X,d:r.d}}).filter(Boolean);if(x==null||!R.length||Math.abs(R[0].x-x)>1)return{x,y:0,k:0,x0:x};const[p,q]=R,k=q?(q.x-p.x)/(q.y-p.y):-p.d;return{x,y:p.y,k,x0:p.x-k*p.y}}
+// small picture: the two numbers, the line between them, and the number to tap now
+function guide(pair,m,a){const L=[...DEN].reverse().find(x=>x<pair[0]),R=DEN.find(x=>x>pair[1]),pos=[[L,40],[pair[0],115],[pair[1],205],[R,280]].filter(p=>p[0]),lab=v=>v>=36?t('y',v/12):v,lx=115+90*Math.max(-.6,Math.min(1,(a-pair[0])/(pair[1]-pair[0])));
+ return`<svg class="guide" viewBox="0 0 320 62" aria-hidden="true"><path d="M8 46H312" stroke="#10302a" stroke-width="2"/>${pos.map(([v,x])=>`${v===m?`<circle cx="${x}" cy="20" r="17" fill="#dbe6fb" stroke="#2150a3" stroke-width="2.5"/>`:''}<path d="M${x} 40V52" stroke="#10302a" stroke-width="2"/><text x="${x}" y="26" text-anchor="middle" font-size="${v>=36?13:17}" font-weight="700" fill="${pair.includes(v)?'#10302a':'#8aa19b'}">${lab(v)}</text>`).join('')}<path d="M${lx} 34V62" stroke="#cf1f38" stroke-width="3" stroke-dasharray="5 3"/></svg>`}
+function drawChart(){const el=$('#chart'),auto=S.mode!=='file',sw=`<div class="seg">${['auto','file'].map(m=>`<button type="button" data-mode="${m}" aria-pressed="${auto===(m==='auto')}">${t('m'+m)}</button>`).join('')}</div>`;
+ if(!auto&&!img){el.innerHTML=`${sw}<div class="box"><h2>${t('ct')}</h2><ol class="steps"><li>${t('s1')}</li><li>${t('s2')}</li><li>${t('s3')}</li></ol><div class="btns"><button type="button" class="main" data-do="pick">${t('pick')}</button></div><p class="small" style="margin:14px 0 0">${t('cp')}</p></div>`; return}
+ if(!auto&&!S.tried&&!seeking){seek();return}
+ const cv=auto?autoChart():null,im=auto?{w:cv.width,h:cv.height}:img,cal=auto?autoCal:S.cal,marks=auto?[]:S.marks;
+ const a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec),miss=pair.find(m=>cal[m]==null),L=lineAt(a.dec,cal,auto?null:S.rows),x=L.x,chk=!auto&&S.auto&&S.rows,old=$('.stage'),keepS=old&&z?[old.scrollLeft,old.scrollTop]:null;
+ const ask=miss!=null,step=pair.some(m=>cal[m]!=null)?3:2;
+ if(seeking&&!auto){el.innerHTML=`${sw}<div class="ask"><strong>${t('seek')}</strong></div><div class="stage"><div class="sheet"><img src="${im.url}" alt=""></div></div>`;fit();return}
+ el.innerHTML=`${sw}${ask?`<div class="ask">${S.nf&&step===2&&pend==null?`<p style="margin:0 0 4px">${t('nf')}</p>`:''}<p class="small" style="margin:0">${t('step',step-1)}</p><p style="margin:0 0 6px"><strong>${pend!=null?t('tap2',mName(miss)):t('tap',mName(miss))}</strong></p>${pend!=null?`<div class="yn"><button type="button" data-nud="-2" aria-label="-">◀</button><button type="button" data-nud="2" aria-label="+">▶</button><button type="button" class="main" data-do="calok">${t('ok')}</button><button type="button" data-do="calno">${t('again')}</button></div>`:`${guide(pair,miss,a.dec)}<p class="small" style="margin:0">${t(a.dec<2?'tapb':'tapwhy',fmt(a),mName(pair[0]),mName(pair[1]))}</p>`}</div>`
+ :`${auto?`<p class="small autop">${t('autop')}</p>`:''}${chk?`<div class="ask"><p style="margin:0"><strong>${t('autoh',fmt(a))}</strong></p><p class="small" style="margin:0 0 8px">${t('autot',mName(pair[0]),mName(pair[1]))}</p><div class="yn"><button type="button" class="main" data-do="autook">${t('autoy')}</button><button type="button" data-do="autono">${t('auton')}</button></div></div>`:''}<div class="bar"><label style="margin:0;font-size:14.5px">${t('date')} <input id="on" type="date" value="${onDate}" style="display:inline-block;width:auto;margin:0"></label></div>`}
+ <div class="bar" style="padding-top:${ask?10:0}px"><button type="button" data-z=".77" aria-label="zoom -">−</button><button type="button" data-z="1.3" aria-label="zoom +">+</button>${ask?`<button type="button" data-do="turn">${t('rot')}</button>${onDate!==iso(new Date())?`<button type="button" class="main" data-do="back">${t('back')}</button>`:''}`:`<button type="button" class="main" data-do="go">${t('go')}</button>`}${auto?'':`<button type="button" data-do="pick">${t('chg')}</button>`}</div>
+ <div class="stage" tabindex="0"><div class="sheet">${auto?'':`<img src="${im.url}" alt="">`}</div></div>
+ ${ask||auto?'':`<div class="after"><div class="bar tools">${[['move','move'],['y','yes'],['n','no'],['q','q'],['del','del']].map(([k,l])=>`<button type="button" data-tool="${k}" aria-pressed="${tool===k}">${t(l)}</button>`).join('')}</div><p class="small" style="padding:0 16px">${t('tool')}</p></div>`}`;
+ fit();const st=$('.stage'),W=st.clientWidth;
+ if(!z){const pm=ask?0:Math.abs(cal[pair[1]]-cal[pair[0]])/(pair[1]-pair[0]);z=ask?Math.max(W/im.w,Math.min(1,1300/im.w)):Math.min(1.5,Math.max(W/im.w,W/(Math.max(7,1.35*(pair[1]-pair[0]))*pm)))}
+ const sh=$('.sheet');if(auto)sh.append(cv);
+ const lay=()=>{sh.style.width=im.w*z+'px';sh.style.height=im.h*z+'px';sh.querySelectorAll('.al,.mk,.fnd').forEach(e=>e.remove());
   if(ask){if(pend!=null)sh.insertAdjacentHTML('beforeend',`<div class="al soft" style="left:${pend*z}px"></div>`)}
-  else{sh.insertAdjacentHTML('beforeend',`<div class="al" style="left:${x*z}px"><span class="tag">${fmt(a)}</span></div>`+S.marks.map((m,i)=>`<button type="button" class="mk ${m.t}" data-mk="${i}" style="left:${m.x*z}px;top:${m.y*z}px" aria-label="${esc(m.d)}">${{y:'✓',n:'–',q:'?'}[m.t]}</button>`).join(''))}};
- lay();st._lay=lay;st._x=x;
+  else{sh.insertAdjacentHTML('beforeend',`<div class="al" style="left:${L.x0*z}px;transform:skewX(${Math.atan(L.k)}rad)"><span class="tag" style="transform:skewX(${-Math.atan(L.k)}rad)">${fmt(a)}</span></div>`+(chk?S.rows.flatMap(r=>pair.filter(m=>r.x[m]!=null).map(m=>`<i class="fnd" style="left:${r.x[m]*z}px;top:${(r.c+r.d*r.x[m])*z}px"></i>`)).join(''):'')+marks.map((m,i)=>`<button type="button" class="mk ${m.t}" data-mk="${i}" style="left:${m.x*z}px;top:${m.y*z}px" aria-label="${esc(m.d)}">${{y:'✓',n:'–',q:'?'}[m.t]}</button>`).join(''))}};
+ lay();st._lay=lay;st._x=x;st._y=L.y;
  if(keepS)st.scrollTo(...keepS);else if(!ask)center()}
-function center(){const s=$('.stage');if(s&&s._x!=null)s.scrollLeft=s._x*z-s.clientWidth/2}
+// the chart fills the free space between the buttons above and below
+function fit(){const s=$('.stage');if(s)s.style.height=Math.max(240,innerHeight-s.getBoundingClientRect().top-scrollY-($('.after')?.offsetHeight||0)-$('#nav').offsetHeight)+'px'}
+addEventListener('resize',fit);
+function center(){const s=$('.stage');if(s&&s._x!=null)s.scrollTo(s._x*z-s.clientWidth/2,Math.max(0,s._y*z-70))}
 /* ---------- events ---------- */
-function show(){document.documentElement.lang=S.lang;$('#lang').textContent=t('other');$('#edit').textContent=t('edit');$('#edit').hidden=!S.child;
+function show(){document.documentElement.lang=S.lang;$('#lang').textContent=t('other');$('#lang').setAttribute('aria-label',t('otherl'));$('#app').textContent=document.title=t('app');$('#edit').textContent=t('edit');$('#edit').hidden=!S.child;
  document.querySelectorAll('nav button').forEach(b=>{b.textContent=t(b.dataset.tab);b.setAttribute('aria-pressed',S.tab===b.dataset.tab)});
  const setup=!S.child||S.editing;$('#setup').hidden=!setup;$('#nav').hidden=setup;$('#today').hidden=setup||S.tab!=='today';$('#chart').hidden=setup||S.tab!=='chart';
  if(setup){const c=S.child||{};$('#setup').innerHTML=`${iosHint()}<form class="box" id="f"><h2>${t('hi')}</h2><p>${t('hip')}</p><label>${t('name')}<input name="name" maxlength="20" autocomplete="off" value="${esc(c.name||'')}"></label><label>${t('born')}<input name="born" type="date" required min="2018-01-01" max="${iso(new Date())}" value="${c.born||''}"></label><label>${t('early')}<input name="early" type="number" min="0" max="17" inputmode="numeric" value="${c.early||0}"></label><div class="btns"><button class="main">${t('start')}</button>${S.child?'':`<button type="button" data-do="demo">${t('demo')}</button>`}</div><p class="small" style="margin:14px 0 0">${t('priv')}</p></form>`;return}
@@ -240,18 +279,21 @@ const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f
 const DO={
  demo(){const d=new Date();d.setMonth(d.getMonth()-12);d.setDate(d.getDate()-9);S.child={name:S.lang==='id'?'Contoh':'Example',born:iso(d),early:0};items.forEach(x=>{if((x.who?x.who[7]:x.m)<=9)S.st[x.k]={s:'y',d:iso(d)}});['c12S0','c12L0','c12M0','c15S2','c15L3'].forEach(k=>S.st[k]={s:'y',d:iso(new Date())});S.st.c12L2={s:'n',d:iso(new Date())};S.demo=true;save();show()},
  async doc(){const s=summary();if(navigator.share&&/Mobi|Android|iPhone/i.test(navigator.userAgent)){try{await navigator.share({text:s});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(s);toast(t('copied'))}catch(e){toast(s.slice(0,120))}},
- async bak(){share('garis-umur.json',JSON.stringify({v:1,S,img:img?await b64(img.b):null}),'application/json')},
- res(){$('#bfile').click()},pick(){if(S.marks.length&&!confirm(t('lose')))return;$('#file').click()},ex(){example()},turn(){turn()},
+ async bak(){share('capaian-tumbuh-kembang.json',JSON.stringify({v:1,S,img:img?await b64(img.b):null}),'application/json')},
+ res(){$('#bfile').click()},pick(){if(S.marks.length&&!confirm(t('lose')))return;$('#file').click()},turn(){turn()},
  go(){z=0;const s=$('.stage');s.remove();drawChart()},
- calok(){const a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec),m=pair.find(k=>S.cal[k]==null);S.cal[m]=pend;pend=null;save();if(pair.every(k=>S.cal[k]!=null)){z=0;$('.stage').remove()}drawChart()},
+ calok(){const a=age(parse(onDate)),pair=a.dec<2?[2,4]:ends(a.dec),m=pair.find(k=>S.cal[k]==null);S.cal[m]=pend;pend=null;save();const ok=pair.every(k=>S.cal[k]!=null);if(ok){z=0;$('.stage').remove()}drawChart();if(ok)toast(t('done3',fmt(a)))},
  calno(){pend=null;drawChart()},
+ autook(){S.auto=false;save();drawChart();toast(t('done3',fmt(age(parse(onDate)))))},
+ autono(){S.auto=false;S.rows=null;S.cal={};S.nf=false;pend=null;z=0;save();$('.stage').remove();drawChart()},
  back(){onDate=iso(new Date());pend=null;z=0;$('.stage').remove();drawChart()}};
 document.addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.dataset;
- if(!b){const st=e.target.closest('.stage');if(!st||!img)return;const r=$('.sheet').getBoundingClientRect(),x=(e.clientX-r.left)/z,y=(e.clientY-r.top)/z;if(x<0||y<0||x>img.w||y>img.h)return;
+ if(!b){const st=e.target.closest('.stage');if(!st||!img||S.mode!=='file')return;const r=$('.sheet').getBoundingClientRect(),x=(e.clientX-r.left)/z,y=(e.clientY-r.top)/z;if(x<0||y<0||x>img.w||y>img.h)return;
   if($('.ask')){pend=x;drawChart()}else if('ynq'.includes(tool)&&tool.length===1){S.marks.push({x,y,t:tool,d:onDate});save();st._lay()}return}
  if(b.id==='lang'){S.lang=S.lang==='id'?'en':'id';save();show()}
  else if(b.id==='edit'){S.editing=!S.editing;show()}
  else if(d.tab){S.tab=d.tab;z=0;save();show();scrollTo(0,0)}
+ else if(d.mode){S.mode=d.mode;pend=null;z=0;$('.stage')?.remove();save();drawChart()}
  else if(d.area!=null){S.area=d.area;save();drawToday()}
  else if(d.y||d.n){const k=d.y||d.n,s=d.y?'y':'n';if(S.st[k]?.s===s)delete S.st[k];else S.st[k]={s,d:iso(new Date())};save();const y=scrollY;drawToday();scrollTo(0,y)}
  else if(d.all){e.preventDefault();items.forEach(x=>{if((d.all==='w'?x.who:!x.who&&x.m===+d.all)&&(!S.area||x.a===S.area)&&group(x,age().dec,yes(x))==='open'&&S.st[x.k]?.s!=='n')S.st[x.k]={s:'y',d:iso(new Date())}});save();drawToday()}
@@ -263,9 +305,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button'),d=b?.da
 document.addEventListener('submit',e=>{e.preventDefault();navigator.storage?.persist?.().catch(()=>{});const f=new FormData(e.target);if(S.demo){S.st={};S.demo=false}S.child={name:f.get('name').trim(),born:f.get('born'),early:+f.get('early')||0};S.editing=false;z=0;save();show()});
 document.addEventListener('change',async e=>{if(e.target.id==='file'&&e.target.files[0]){await openFile(e.target.files[0]);e.target.value=''}
  if(e.target.id==='on'&&e.target.value){onDate=e.target.value;z=0;$('.stage').remove();drawChart()}
- if(e.target.id==='bfile'&&e.target.files[0]){try{const j=JSON.parse(await e.target.files[0].text());if(!j.S?.child)throw 0;S=Object.assign(S,j.S);S.marks=(S.marks||[]).filter(m=>['y','n','q'].includes(m.t)&&isFinite(m.x)&&isFinite(m.y));if(j.img?.startsWith('data:image/')){const b=await(await fetch(j.img)).blob();await kv('put','img',b);await setImg(b)}else{img=null;await kv('put','img',null)}z=0;save();show();toast(t('restored'))}catch(x){toast(t('bad'))}e.target.value=''}});
+ if(e.target.id==='bfile'&&e.target.files[0]){try{const j=JSON.parse(await e.target.files[0].text());if(!j.S?.child)throw 0;S=Object.assign(S,{rows:null,auto:false,nf:false,tried:undefined},j.S);S.marks=(S.marks||[]).filter(m=>['y','n','q'].includes(m.t)&&isFinite(m.x)&&isFinite(m.y));if(j.img?.startsWith('data:image/')){const b=await(await fetch(j.img)).blob();await kv('put','img',b);await setImg(b)}else{img=null;await kv('put','img',null)}if(!j.S.mode)S.mode=null;tidy();z=0;save();show();toast(t('restored'))}catch(x){toast(t('bad'))}e.target.value=''}});
 S.editing=false;
-kv('get','img').then(b=>b&&setImg(b)).catch(()=>{}).finally(show);
+kv('get','img').then(b=>b&&setImg(b)).catch(()=>{}).finally(()=>{tidy();show()});
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})</script>
 </body>

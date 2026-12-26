@@ -1,6 +1,6 @@
-# Garis Umur
+# Capaian Tumbuh Kembang
 
-A small web app for parents: open your own development chart, and the app draws the age line at your child's exact age. Indonesian and English. Early test version.
+A small web app for parents: tick what your child can do, see it on a chart, or open your own development chart. The app draws the age line at your child's exact age. Indonesian and English. Early test version.
 
 - No account, no server. The child's data and the chart stay on the phone.
 - This is a notebook. It is not a test, not a screening and not a diagnosis. If you are worried, talk to your child's doctor.
