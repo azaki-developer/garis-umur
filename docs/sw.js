@@ -1,5 +1,5 @@
 // Offline mode. publish.py fills in the version and the file list.
-const V='garis-umur-2e98e855', FILES=["./", "data.js?v=9d34a9ed", "detect.js?v=a04a6995", "vendor/pdf.min.mjs?v=f548e26b", "vendor/pdf.worker.min.mjs?v=8860b503", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
+const V='garis-umur-2788e1d3', FILES=["./", "data.js?v=9d34a9ed", "tips.js?v=7b43df90", "detect.js?v=df328a2d", "vendor/pdf.min.mjs?v=f548e26b", "vendor/pdf.worker.min.mjs?v=8860b503", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('garis-umur-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 const cached=r=>caches.match(r,{cacheName:V});

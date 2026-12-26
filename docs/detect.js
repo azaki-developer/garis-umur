@@ -1,6 +1,8 @@
 // Finds the age scale (2 4 6 9 12 15 18 24 months, 3 4 5 6 years) in a picture of the chart, on the phone itself.
 // It does not read the digits. It looks for a row of small text with exactly these distances between them.
-const M=[2,4,6,9,12,15,18,24], WIDE=[0,0,0,0,1,1,1,1];
+const M=[2,4,6,9,12,15,18,24];
+// two kinds of sheets: distances in months, or the same distance between all printed numbers
+const KINDS=[{u:M,tol:.3,sure:.12,near:.8,eq:false},{u:[0,1,2,3,4,5,6,7],tol:.1,sure:.05,near:.3,eq:true}];
 const med=a=>[...a].sort((p,q)=>p-q)[a.length>>1];
 // dark text on a lighter ground, also with shadows in the photo
 function ink(g,w,h){const W=w+1,I=new Float64Array(W*(h+1));for(let y=0;y<h;y++){let s=0;for(let x=0;x<w;x++){s+=g[y*w+x];I[(y+1)*W+x+1]=I[y*W+x+1]+s}}
@@ -21,22 +23,24 @@ function rows(T,w,h){const cell=Math.max(w,h)/60,grid=new Map(),key=(x,y)=>Math.
  const near=(x,y,tx,ty,H)=>{let best=null,bd=1;for(let i=Math.floor((x-tx)/cell);i<=Math.floor((x+tx)/cell);i++)for(let j=Math.floor((y-ty)/cell);j<=Math.floor((y+ty)/cell);j++)for(const t of grid.get(i*4096+j)||[]){if(t.h>H*1.45||t.h<H/1.45)continue;const e=Math.max(Math.abs(t.x-x)/tx,Math.abs(t.y-y)/ty);if(e<bd){bd=e;best=t}}return best};
  const found=[],P=[[0,7],[0,6],[1,7],[1,6],[2,7],[0,5]];
  for(const A of T)for(const B of T){const dx=B.x-A.x;if(dx<w*.18||Math.abs(B.y-A.y)>dx*.22||B.h>A.h*1.4||A.h>B.h*1.4||B.b<A.b*1.25)continue;
-  for(const[i,j]of P){const b=dx/(M[j]-M[i]),a=A.x-b*M[i];if(b*22<w*.25||a+b*24>w*1.02||a+2*b<0)continue;const sl=(B.y-A.y)/dx,H=Math.max(A.h,B.h);let hit=[],miss=0;
-   for(let k=0;k<8&&miss<2;k++){const x=a+b*M[k],t=k===i?A:k===j?B:near(x,A.y+sl*(x-A.x),b*.8,H*.9,H);if(t)hit.push([M[k],t]);else miss++}
-   if(miss>1)continue;const one=hit.filter(([m])=>m<10).map(([,t])=>t.b/t.h),two=hit.filter(([m])=>m>10).map(([,t])=>t.b/t.h);if(med(two)<med(one)*1.35)continue;
-   const f=fitX(hit,w),q=fitY(hit);if(!f||!q)continue;const step=(f(24)-f(2))/22,e=Math.max(...hit.map(([m,t])=>Math.abs(f(m)-t.x)/step)),ey=Math.max(...hit.map(([,t])=>Math.abs(q.c+q.d*t.x-t.y)/H));
-   if(!(e<.3&&ey<.6))continue;found.push({f,q,step,H,sure:hit.length===8&&e<.12&&ey<.35,score:hit.length-e*3-ey,near})}}
+  for(const K of KINDS)for(const[i,j]of P){const U=K.u,b=dx/(U[j]-U[i]),a=A.x-b*U[i],xe=a+b*U[7];if(xe-a-b*U[0]<w*.25||xe>w*1.02||a+b*U[0]<0)continue;const sl=(B.y-A.y)/dx,H=Math.max(A.h,B.h);let hit=[],miss=0;
+   for(let k=0;k<8&&miss<2;k++){const x=a+b*U[k],t=k===i?A:k===j?B:near(x,A.y+sl*(x-A.x),b*K.near,H*.9,H);if(t)hit.push([U[k],t,k]);else miss++}
+   if(miss>1)continue;const one=hit.filter(q=>q[2]<4).map(([,t])=>t.b/t.h),two=hit.filter(q=>q[2]>3).map(([,t])=>t.b/t.h);if(med(two)<med(one)*1.35)continue;const wide=Math.min(...two)>Math.max(...one)*1.1; // 12 15 18 24 are wider than 2 4 6 9
+   const f=fitX(hit,w),q=fitY(hit);if(!f||!q)continue;const step=(f(U[7])-f(U[0]))/(U[7]-U[0]),e=Math.max(...hit.map(([m,t])=>Math.abs(f(m)-t.x)/step)),ey=Math.max(...hit.map(([,t])=>Math.abs(q.c+q.d*t.x-t.y)/H));
+   if(!(e<K.tol&&ey<.6))continue;found.push({wide,f,q,step,H,K,hit,sure:hit.length===8&&e<K.sure&&ey<.35,score:hit.length-e/K.tol-ey,near})}}
  return found.sort((p,q)=>q.score-p.score)}
-function finish(r,w){const x={};M.forEach(m=>x[m]=r.f(m));let best=null; // years: four numbers with equal distances after 24
- for(let d=r.step*1.2;d<r.step*12.5;d+=r.step*.12){let n=0,e=0;const g=[];for(let k=1;k<5;k++){const X=x[24]+d*k;if(X>w)break;const t=r.near(X,r.q.c+r.q.d*X,r.step*.5,r.H*.8,r.H);if(t&&t.b<t.h*1.2){n++;e+=Math.abs(t.x-X)/r.step;g.push([k,t.x])}}if(n===4&&(!best||e<best.e))best={e,g}}
+function finish(r,w){const x={},K=r.K;M.forEach((m,k)=>x[m]=r.f(K.u[k]));r.hit.forEach(([,t,k])=>x[M[k]]=t.x);let best=null; // years: four numbers with equal distances after 24
+ const lo=r.step*(K.eq?.75:1.2),hi=r.step*(K.eq?1.3:12.5),ds=r.step*(K.eq?.02:.12),tx=r.step*(K.eq?.12:.5),E=r.f(K.u[7]);
+ for(let d=lo;d<hi;d+=ds){let n=0,e=0;const g=[];for(let k=1;k<5;k++){const X=E+d*k;if(X>w)break;const t=r.near(X,r.q.c+r.q.d*X,tx,r.H*.8,r.H);if(t&&t.b<t.h*1.2){n++;e+=Math.abs(t.x-X)/r.step;g.push([k,t.x])}}if(n===4&&(!best||e<best.e))best={e,g}}
  if(best)best.g.forEach(([k,X])=>x[24+12*k]=X);return{x,c:r.q.c,d:r.q.d}}
-export function detectGray(g,w,h,turn=0){const T=pieces(spots(ink(g,w,h),w,h));if(T.length>2500)return null;const R=rows(T,w,h);if(!R.length)return null;const A=R[0],mid=w/2,ya=A.q.c+A.q.d*mid;
+export function detectGray(g,w,h,turn=0){const T=pieces(spots(ink(g,w,h),w,h));if(T.length>2500)return null;const R=rows(T,w,h);if(!R.length)return null;const A=R.find(r=>r.wide),mid=w/2;if(!A)return null;const ya=A.q.c+A.q.d*mid;
  // the form has the scale twice, above and below: with both, the line can follow a photo that is not straight
- const B=R.find(r=>Math.abs(r.q.c+r.q.d*mid-ya)>h*.25&&Math.abs(r.step/A.step-1)<.3&&Math.abs(r.f(12)-A.f(12))<w*.2);
+ const at=r=>r.f(A.K.u[4]),gap=A.step*(A.K.eq?1:3),off=r=>Math.abs(at(r)-at(A)+A.q.d*(r.q.c+r.q.d*mid-ya)); // how far the 12 is from a right angle
+ const B=R.find(r=>r.K===A.K&&(r.wide||off(r)<gap*.45)&&Math.abs(r.q.c+r.q.d*mid-ya)>h*.25&&Math.abs(r.step/A.step-1)<.3&&Math.abs(r.f(A.K.u[4])-A.f(A.K.u[4]))<w*.2);
  const F=[A,B].filter(Boolean).map(r=>finish(r,w));
  // a row without the years can be chance: better no line than a wrong line
  if(!F.some(r=>r.x[72])&&!(turn===0&&B&&A.sure&&B.sure))return null;
  return F.sort((p,q)=>p.c+p.d*mid-q.c-q.d*mid)}
 // src: image or canvas. turns: quarter turns to try. Gives {turn,rows} in pixels of the (turned) picture, or null
-export async function findScale(src,W,H,turns=[0,1,3,2]){const s=Math.min(1,2400/Math.max(W,H));for(const turn of turns){const c=document.createElement('canvas'),q=turn%2,w=Math.round((q?H:W)*s),h=Math.round((q?W:H)*s);c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.rotate(turn*Math.PI/2);x.drawImage(src,-W*s/2,-H*s/2,W*s,H*s);
-  const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;c.width=0;const r=detectGray(g,w,h,turn);if(r)return{turn,rows:r.map(o=>({c:o.c/s,d:o.d,x:Object.fromEntries(Object.entries(o.x).map(([m,v])=>[m,v/s]))}))};await new Promise(k=>setTimeout(k))}return null}
+export async function findScale(src,W,H,turns=[0,1,3,2]){const s=Math.min(2,2400/Math.max(W,H));for(const turn of turns){const c=document.createElement('canvas'),q=turn%2,w=Math.round((q?H:W)*s),h=Math.round((q?W:H)*s);c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,h);x.translate(w/2,h/2);x.rotate(turn*Math.PI/2);x.drawImage(src,-W*s/2,-H*s/2,W*s,H*s);
+  const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0;i<g.length;i++)g[i]=Math.max(d[i*4],d[i*4+1],d[i*4+2]) /* the brightest colour: black text stays dark, a coloured marker pen disappears */;c.width=0;const r=detectGray(g,w,h,turn);if(r)return{turn,rows:r.map(o=>({c:o.c/s,d:o.d,x:Object.fromEntries(Object.entries(o.x).map(([m,v])=>[m,v/s]))}))};await new Promise(k=>setTimeout(k))}return null}
